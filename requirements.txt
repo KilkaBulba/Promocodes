@@ -1,0 +1,23 @@
+# Web
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+email-validator==2.2.0
+
+# Конфиг и валидация
+pydantic-settings==2.7.0
+
+# БД
+sqlalchemy==2.0.36
+alembic==1.14.0
+psycopg[binary]==3.2.3
+
+# Безопасность (bcrypt используется напрямую, без passlib)
+pyjwt==2.10.1
+bcrypt==4.0.1
+
+# Тесты
+pytest==8.3.4
+httpx==0.28.1
+
+

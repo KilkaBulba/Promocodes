@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # слева - порт на Windows (для DBeaver), справа - порт внутри контейнера
+      - "${POSTGRES_PORT_ON_HOST:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      # Windows-папка, смонтированная в Linux-контейнер, не присылает события
+      # файловой системы, поэтому --reload работает только через опрос.
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    # Сначала применяем миграции, затем запускаем сервер
+    command: sh -c "alembic upgrade head && uvicorn app.infrastructure.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+
+
