@@ -394,7 +394,7 @@ def test_statistics_of_empty_campaign_and_ownership():
     campaign = make_campaign(env, admin)
     stats = env.get_statistics.execute(admin.id, campaign.id)
     assert stats.total_codes == 0 and stats.total_discount_amount == D("0")
-    assert all(count == 0 for count in stats.codes_by_status.values())
+    assert stats.codes_by_status == {CodeStatus.ACTIVE: 0, CodeStatus.EXHAUSTED: 0, CodeStatus.REVOKED: 0}
     with pytest.raises(CampaignAccessDenied):
         env.get_statistics.execute(other.id, campaign.id)
 
